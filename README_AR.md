@@ -69,19 +69,25 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 - جرّب تغيير رقم الكاميرا في `config.py` من 0 إلى 1.
 الكاميرا اختيارية؛ تبقى لوحة التحكم وبيانات المحاكاة قابلة للتجربة دونها.
 
-## النشر على Render (مجاني)
+## النشر على Firebase (مجاني — يعمل فوراً)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/msylan881-a11/icu-vision-ai)
+الموقع مباشر: **https://prefab-groove-472801-a3.web.app**
 
-أو يدوياً:
-1. في [render.com](https://render.com): **New → Blueprint** واختر المستودع — سيقرأ `render.yaml` تلقائياً.
-2. انتظر البناء (~2-4 دقائق) ثم افتح الرابط العام.
+يعمل **بالكامل داخل المتصفح** — لا يحتاج خادماً:
+- `static/doctor_data.js` + `doctor_engine.js`: محرك AI Doctor كاملاً (قاعدة المعرفة + المقابلة التكيفية + التقارير).
+- `static/localdb.js`: قاعدة بيانات محلية في `localStorage` تحاكي كل واجهات API (غرف/أسرّة/مرضى/إدخالات/قراءات/ملاحظات/جلسات).
+- `static/config.js`: `USE_LOCAL_BACKEND=true` للنسخة الثابتة.
 
-ملاحظات الخطة المجانية:
-- **الخمول**: يتوقف بعد 15 دقيقة بلا طلبات ويستغرق ~دقيقة للاستيقاظ.
-- **قاعدة البيانات**: SQLite على قرص غير دائم — تُفقد البيانات عند كل إعادة نشر/إعادة تشغيل. مناسب للتجربة فقط.
-- **الكاميرا**: لا توجد كاميرا على الخادم — أقسام الكاميرا والتحليل البصري ستعمل محلياً فقط. **AI Doctor وإدارة المرضى يعملان بالكامل على الويب**.
-- لتفعيل LLM الاختياري: أضف `AI_DOCTOR_LLM=1` و`AI_DOCTOR_LLM_API_KEY` في Environment Variables بلوحة Render.
+```bash
+firebase deploy --only hosting --project prefab-groove-472801-a3
+```
+
+ملاحظات:
+- **البيانات محلية لكل متصفح** (localStorage) — لا تتزامن بين الأجهزة وتُفقد بمسح بيانات الموقع. مناسب للتجربة والعروض.
+- **الكاميرا/التحليل البصري** يتطلبان الخادم المحلي (`run.py`) — غير متاحين على الاستضافة الثابتة.
+- للنشر بخادم حقيقي (Render): اضبط `USE_LOCAL_BACKEND=false` و`API_BASE=<رابط Render>` في `config.js`.
+
+## النشر على Render (بديل — backend حقيقي)
 
 ## اختبار API
 ```bash
