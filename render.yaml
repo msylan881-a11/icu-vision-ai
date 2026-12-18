@@ -1,0 +1,18 @@
+# Render deployment blueprint — free tier.
+# Deploy: push this repo to GitHub, then on Render choose "New > Blueprint"
+# and point it at the repo. Render reads this file automatically.
+services:
+  - type: web
+    name: icu-vision-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # Optional: enable LLM symptom extraction (see app/doctor/llm.py)
+      # - key: AI_DOCTOR_LLM
+      #   value: "1"
+      # - key: AI_DOCTOR_LLM_API_KEY
+      #   sync: false

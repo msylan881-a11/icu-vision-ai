@@ -1,0 +1,17 @@
+
+{
+  "hosting": {
+    "public": "static",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.db",
+      "**/*.sqlite",
+      "**/*.sqlite3",
+      "**/.env",
+      "**/*service-account*.json",
+      "**/*secret*"
+    ]
+  }
+}

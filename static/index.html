@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICU-Vision AI · v0.5.0</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">INTENSIVE CARE · DEMONSTRATION SYSTEM</div>
+    <h1>ICU-Vision AI</h1>
+    <p>منصة ذكاء اصطناعي للفحص الأولي: مقابلة أعراض تكيفية + تحليل بصري + تقارير استرشادية</p>
+  </div>
+  <div class="header-side">
+    <span id="connection">جارٍ الاتصال...</span>
+    <div class="pill">وضع تجريبي فقط · v0.5.0</div>
+  </div>
+</header>
+
+<div class="warning">
+  تنبيه مهم: هذا النظام نموذج أولي غير معتمد طبياً. «فحص AI Doctor» ينتج احتمالات استرشادية من قواعد محلية — ليس تشخيصاً طبياً ولا بديلاً عن الطبيب، وقد يخطئ. في أي حالة طارئة اتصل بالإسعاف فوراً. محرك التحليل البصري v0.4.0 ينتج ملخصات وصفية heuristic عن الحركة والوضعية وجودة الصورة فقط — لا يقيس النبض أو التنفس أو الأكسجين أو ضغط الدم أو الحرارة، ولا يشخّص أي حالة، ولا يثبت سقوطاً أو فقدان وعي. جميع القراءات تُخزَّن مع تحديد مصدرها (جهاز / إدخال يدوي / محاكاة). لا تستخدم النظام لرعاية المرضى أو لاتخاذ قرارات سريرية — القرار الطبي النهائي للطبيب.
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <button class="nav-btn active" data-section="dashboard">لوحة رئيسية</button>
+    <button class="nav-btn" data-section="doctor">فحص ذكي (AI Doctor)</button>
+    <button class="nav-btn" data-section="rooms">الغرف والأسرّة</button>
+    <button class="nav-btn" data-section="patients">المرضى</button>
+    <button class="nav-btn" data-section="patient-detail">تفاصيل مريض / إدخال</button>
+    <button class="nav-btn" data-section="camera">مراقبة الكاميرا</button>
+    <button class="nav-btn" data-section="events">سجل الأحداث</button>
+  </nav>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section id="sec-dashboard" class="section active">
+      <div class="topline"><h2>نظرة عامة</h2><button class="secondary" id="dash-refresh">تحديث</button></div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>الإشغالات الحالية</h3><span class="tag">مباشر من قاعدة البيانات</span></div>
+          <div id="active-admissions" class="list">لا توجد إشغالات</div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>حالة الأسرّة</h3></div>
+          <div id="bed-overview" class="list">—</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ AI DOCTOR ============ -->
+    <section id="sec-doctor" class="section">
+      <div class="topline"><h2>فحص ذكي أولي — AI Doctor</h2><button class="secondary" id="doctor-refresh">تحديث</button></div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>بدء فحص جديد</h3><span class="tag amber">استرشادي — ليس تشخيصاً</span></div>
+          <form id="doctor-start-form" class="form">
+            <div class="form-row">
+              <label>العمر (اختياري)<input name="age" type="number" min="0" max="120"></label>
+              <label>الجنس (اختياري)<input name="sex" maxlength="20" placeholder="ذكر / أنثى"></label>
+            </div>
+            <label>الشكوى الرئيسية (اختياري)<input name="chief_complaint" maxlength="500" placeholder="مثال: عندي صداع وحمى منذ يومين"></label>
+            <button type="submit">بدء المقابلة</button>
+          </form>
+          <p class="muted small-note">المقابلة تسأل أسئلة نعم/لا/لا أعرف تكيفية ثم تنتج تقرير احتمالات مرتباً. في الطوارئ لا تنتظر الفحص — اتصل بالإسعاف.</p>
+
+          <div class="panel-head" style="margin-top:16px"><h3>جلسات سابقة</h3></div>
+          <div id="doctor-sessions" class="list">—</div>
+        </article>
+
+        <article class="panel" id="doctor-interview-panel">
+          <div class="panel-head"><h3 id="doctor-session-title">المقابلة</h3><span class="tag" id="doctor-progress"></span></div>
+          <div id="doctor-body">
+            <p class="muted">ابدأ فحصاً جديداً أو اختر جلسة سابقة من القائمة.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ ROOMS & BEDS ============ -->
+    <section id="sec-rooms" class="section">
+      <div class="topline"><h2>الغرف والأسرّة</h2><button class="secondary" id="rooms-refresh">تحديث</button></div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>إنشاء غرفة</h3></div>
+          <form id="room-form" class="form">
+            <label>رمز الغرفة<input name="room_code" required maxlength="40" placeholder="ICU-201"></label>
+            <label>الاسم الظاهر<input name="display_name" required maxlength="120" placeholder="غرفة العناية المركزة 201"></label>
+            <button type="submit">إضافة غرفة</button>
+          </form>
+          <div class="panel-head" style="margin-top:18px"><h3>إنشاء سرير</h3></div>
+          <form id="bed-form" class="form">
+            <label>الغرفة<select name="room_id" id="bed-room-select" required></select></label>
+            <label>رمز السرير<input name="bed_code" required maxlength="40" placeholder="BED-01"></label>
+            <button type="submit">إضافة سرير</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>الأسرّة</h3><span class="tag" id="beds-count"></span></div>
+          <div id="beds-list" class="list">—</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PATIENTS ============ -->
+    <section id="sec-patients" class="section">
+      <div class="topline"><h2>المرضى التجريبيون</h2><button class="secondary" id="patients-refresh">تحديث</button></div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>تسجيل مريض تجريبي</h3><span class="tag amber">بيانات اصطناعية فقط</span></div>
+          <form id="patient-form" class="form">
+            <label>رمز المريض<input name="patient_code" required maxlength="40" placeholder="TEST-001"></label>
+            <label>الاسم الظاهر<input name="display_name" required maxlength="120" placeholder="مريض تجريبي — ليس شخصاً حقيقياً"></label>
+            <div class="form-row">
+              <label>العمر (اختياري)<input name="age_years" type="number" min="0" max="120"></label>
+              <label>الفئة (اختياري)<input name="sex" maxlength="20" placeholder="test"></label>
+            </div>
+            <button type="submit">تسجيل المريض</button>
+          </form>
+          <p class="muted small-note">يُمنع إدخال أسماء أو بيانات مرضى حقيقيين. استخدم رموزاً تجريبية فقط.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>قائمة المرضى</h3><span class="tag" id="patients-count"></span></div>
+          <div id="patients-list" class="list">—</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PATIENT DETAIL ============ -->
+    <section id="sec-patient-detail" class="section">
+      <div class="topline"><h2>تفاصيل مريض / حالة إدخال</h2></div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>اختيار مريض</h3></div>
+          <label class="block-label">المريض<select id="detail-patient"></select></label>
+          <div id="patient-admissions" class="list" style="margin-top:12px">اختر مريضاً لعرض إدخالاته</div>
+          <div class="panel-head" style="margin-top:18px"><h3>إدخال جديد (تسجيل دخول)</h3></div>
+          <form id="admission-form" class="form">
+            <label>السرير المتاح<select name="bed_id" id="admission-bed" required></select></label>
+            <label>ملاحظات الإدخال (اختياري)<input name="notes" maxlength="2000"></label>
+            <button type="submit">تسجيل الدخول</button>
+          </form>
+        </article>
+        <article class="panel" id="admission-panel" hidden>
+          <div class="panel-head">
+            <h3 id="admission-title">حالة الإدخال</h3>
+            <div class="actions">
+              <button class="secondary" id="link-camera-btn">ربط الكاميرا بهذا السرير</button>
+              <button class="secondary danger" id="discharge-btn">تسجيل الخروج</button>
+            </div>
+          </div>
+          <div id="admission-info" class="kv"></div>
+
+          <div class="panel-head" style="margin-top:16px"><h3>إضافة قراءة حيوية</h3><span class="tag amber">حدّد المصدر بصدق</span></div>
+          <form id="vital-form" class="form">
+            <div class="form-row">
+              <label>نوع القراءة<input name="vital_type" required maxlength="40" placeholder="heart_rate"></label>
+              <label>القيمة<input name="value" type="number" step="any" required></label>
+              <label>الوحدة<input name="unit" required maxlength="20" placeholder="bpm"></label>
+            </div>
+            <div class="form-row">
+              <label>المصدر
+                <select name="source_type" required>
+                  <option value="manual">إدخال يدوي</option>
+                  <option value="device">جهاز طبي</option>
+                  <option value="simulated">محاكاة (بيانات اصطناعية)</option>
+                </select>
+              </label>
+              <label>وصف المصدر<input name="source_label" required maxlength="120" placeholder="جهاز مراقبة النموذج / إدخال الممرض"></label>
+            </div>
+            <label>ملاحظات (اختياري)<input name="notes" maxlength="2000"></label>
+            <button type="submit">حفظ القراءة</button>
+          </form>
+          <p class="muted small-note">القراءات المحاكاة تُعلَّم بوضوح ولا تُعتبر قياسات طبية. الكاميرا لا تنتج قراءات حيوية.</p>
+
+          <div class="panel-head" style="margin-top:16px"><h3>سجل القراءات</h3></div>
+          <div id="vitals-list" class="list">—</div>
+
+          <div class="panel-head" style="margin-top:16px"><h3>إضافة ملاحظة طبية / تمريضية</h3></div>
+          <form id="note-form" class="form">
+            <div class="form-row">
+              <label>الدور
+                <select name="author_role" required>
+                  <option value="doctor">طبيب</option>
+                  <option value="nurse">ممرض</option>
+                  <option value="system">نظام</option>
+                </select>
+              </label>
+              <label>نوع الملاحظة<input name="note_type" required maxlength="40" placeholder="observation"></label>
+            </div>
+            <label>نص الملاحظة<textarea name="note_text" required maxlength="5000" rows="3"></textarea></label>
+            <button type="submit">حفظ الملاحظة</button>
+          </form>
+          <div id="notes-list" class="list" style="margin-top:10px">—</div>
+
+          <div class="panel-head" style="margin-top:16px">
+            <h3>الملخص البصري (AI Visual Assessment)</h3>
+            <button class="secondary" id="visual-refresh">تحديث</button>
+          </div>
+          <div id="visual-stats" class="stats-grid"></div>
+          <div id="visual-alerts" class="list"></div>
+          <div class="panel-head" style="margin-top:10px"><h3>آخر الملاحظات البصرية</h3></div>
+          <div id="visual-observations" class="list">—</div>
+          <p class="muted small-note">تقديرات بصرية heuristic للمراجعة فقط — ليست قياسات طبية ولا تشخيصاً. الكاميرا لا تُخزَّن إطاراتها؛ تُحفظ ملخصات رقمية فقط.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CAMERA ============ -->
+    <section id="sec-camera" class="section">
+      <div class="topline"><h2>مراقبة الكاميرا وكشف الأشخاص</h2></div>
+      <div class="grid two">
+        <article class="panel camera-panel">
+          <div class="panel-head"><h3>البث المباشر</h3><span class="tag">كاميرا محلية اختيارية</span></div>
+          <div class="video">
+            <img id="stream" alt="بث الكاميرا" hidden>
+            <div id="camera-placeholder">الكاميرا متوقفة<br><small>لا يتم حفظ الفيديو — البث لحظي فقط</small></div>
+          </div>
+          <div class="actions">
+            <button id="start">تشغيل الكاميرا</button>
+            <button class="secondary" id="stop">إيقاف الكاميرا</button>
+          </div>
+          <p id="camera-status" class="muted">لم يتم تشغيل الكاميرا</p>
+        </article>
+        <div class="col">
+          <article class="panel">
+            <div class="panel-head"><h3>حالة النظام والكشف</h3></div>
+            <p>الكاميرا: <b id="camstate">متوقفة</b></p>
+            <p>الحركة: <b id="motion">غير نشط</b></p>
+            <div class="detector-card">
+              <span>الأشخاص المكتشفون في الإطار</span>
+              <strong id="person-count">--</strong>
+              <small>حالة كاشف الأشخاص: <b id="detector-state">بانتظار تشغيل الكاميرا</b></small>
+              <p>درجات الثقة: <b id="person-scores">لا توجد نتائج حالية</b></p>
+              <small id="detector-note">درجة الثقة ناتج النموذج وليست مقياساً للدقة الطبية.</small>
+            </div>
+            <p>اتصال جهاز طبي: <b>غير متصل — التكامل غير منفذ</b></p>
+            <p>التنبيهات السريرية: <b>معطلة</b></p>
+            <div class="detector-card">
+              <span>محرك التحليل البصري (v0.4.0)</span>
+              <small>السرير المرتبط: <b id="ve-bed">غير مرتبط</b></small>
+              <small>الملاحظات المحفوظة: <b id="ve-count">0</b></small>
+              <small>آخر درجة حركة: <b id="ve-motion">—</b></small>
+              <small>الثبات الحالي: <b id="ve-still">—</b></small>
+              <small>جودة الصورة: <b id="ve-quality">—</b></small>
+              <small>خط الأساس: <b id="ve-baseline">—</b></small>
+            </div>
+            <p class="muted small-note">كشف الأشخاص لا يُعد تشخيصاً ولا دليلاً على سقوط المريض. التحليل البصري تقدير وصفي للمراجعة فقط.</p>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h3>مؤشرات حيوية تجريبية</h3><span class="tag amber">بيانات اصطناعية</span></div>
+            <div class="metrics">
+              <div class="metric"><span>النبض</span><strong id="hr">--</strong><small>bpm</small></div>
+              <div class="metric"><span>تشبع الأكسجين</span><strong id="spo2">--</strong><small>%</small></div>
+              <div class="metric"><span>ضغط الدم</span><strong id="bp">--</strong><small>mmHg</small></div>
+              <div class="metric"><span>الحرارة</span><strong id="temp">--</strong><small>°C</small></div>
+            </div>
+            <p class="muted" id="vital-source">المصدر: محاكاة محلية فقط</p>
+            <button class="secondary" id="refresh">توليد قراءة تجريبية</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EVENTS ============ -->
+    <section id="sec-events" class="section">
+      <div class="topline"><h2>سجل الأحداث</h2><button class="secondary" id="events-refresh">تحديث</button></div>
+      <article class="panel">
+        <div id="events" class="events">لا توجد أحداث بعد</div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<footer>ICU-Vision AI v0.5.0 · Prototype · Local-only · Not for clinical use</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
