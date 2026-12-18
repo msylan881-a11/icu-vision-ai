@@ -6,3 +6,5 @@ venv/
 *.db
 logs/
 .DS_Store
+
+.firebase/
