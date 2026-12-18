@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -26,6 +27,15 @@ app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 app.include_router(management_router)
 app.include_router(visual_router)
 app.include_router(doctor_router)
+
+# Demo deployment: allow the static frontend (Firebase Hosting / local) to
+# call this API cross-origin.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/", response_class=HTMLResponse)
 def home():

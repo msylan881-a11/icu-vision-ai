@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+const API_BASE = (window.API_BASE || "").replace(/\/$/, "");
 
 async function api(path, options = {}) {
   const opts = { ...options };
@@ -6,7 +7,7 @@ async function api(path, options = {}) {
     opts.body = JSON.stringify(opts.body);
     opts.headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
   }
-  const response = await fetch(path, opts);
+  const response = await fetch(API_BASE + path, opts);
   let data = null;
   try { data = await response.json(); } catch (e) {}
   if (!response.ok) {
@@ -512,7 +513,7 @@ $("start").onclick = async () => {
     const result = await api("/api/camera/start", { method: "POST", body: {} });
     $("camera-status").textContent = result.message;
     if (result.ok) {
-      $("stream").src = `/api/camera/stream?t=${Date.now()}`;
+      $("stream").src = `${API_BASE}/api/camera/stream?t=${Date.now()}`;
       $("stream").hidden = false;
       $("camera-placeholder").hidden = true;
     }
