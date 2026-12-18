@@ -70,9 +70,12 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 الكاميرا اختيارية؛ تبقى لوحة التحكم وبيانات المحاكاة قابلة للتجربة دونها.
 
 ## النشر على Render (مجاني)
-1. ارفع هذا المجلد إلى مستودع GitHub.
-2. في [render.com](https://render.com): **New → Blueprint** واختر المستودع — سيقرأ `render.yaml` تلقائياً.
-3. انتظر البناء (~2-4 دقائق) ثم افتح الرابط العام.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/msylan881-a11/icu-vision-ai)
+
+أو يدوياً:
+1. في [render.com](https://render.com): **New → Blueprint** واختر المستودع — سيقرأ `render.yaml` تلقائياً.
+2. انتظر البناء (~2-4 دقائق) ثم افتح الرابط العام.
 
 ملاحظات الخطة المجانية:
 - **الخمول**: يتوقف بعد 15 دقيقة بلا طلبات ويستغرق ~دقيقة للاستيقاظ.
