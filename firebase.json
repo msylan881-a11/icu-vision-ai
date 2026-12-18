@@ -1,17 +1,26 @@
 
 {
   "hosting": {
-    "public": "static",
+    "public": ".",
     "ignore": [
       "firebase.json",
-      "**/.*",
+      ".git/**",
+      ".venv/**",
+      "**/__pycache__/**",
       "**/node_modules/**",
-      "**/*.db",
-      "**/*.sqlite",
-      "**/*.sqlite3",
-      "**/.env",
+      "data/**",
+      "*.db",
+      "*.sqlite",
+      "*.sqlite3",
+      ".env",
       "**/*service-account*.json",
-      "**/*secret*"
+      "**/*secret*",
+      "_test*",
+      "*.cjs",
+      ".firebase/**"
+    ],
+    "rewrites": [
+      { "source": "/", "destination": "/static/index.html" }
     ]
   }
 }

@@ -1,7 +1,17 @@
 const $ = id => document.getElementById(id);
 const API_BASE = (window.API_BASE || "").replace(/\/$/, "");
+const USE_LOCAL = !!window.USE_LOCAL_BACKEND;
 
 async function api(path, options = {}) {
+  if (USE_LOCAL) {
+    try {
+      const result = await handleLocalApi(
+        (options.method || "GET").toUpperCase(), path, options.body || null);
+      return result.data;
+    } catch (e) {
+      throw new Error(e.message || "Local backend error");
+    }
+  }
   const opts = { ...options };
   if (opts.body && typeof opts.body !== "string") {
     opts.body = JSON.stringify(opts.body);
